@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles/nav.css">
+    <link rel="stylesheet" href="styles/appointment.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=calendar_clock,dashboard,delete,digital_wellbeing,edit_square,group,home,visibility" />
+    <title>Health Care | Appointments</title>
+</head>
+
+<body>
+    <nav>
+        <div class="logo">
+            <img src="Resources/logo.png" alt="">
+            <div class="logo-txt">
+                <div class="txt-up"> Health Care</div>
+                <div class="txt-down">Hospital Management</div>
+
+            </div>
+        </div>
+        <hr>
+        <ul class="page-list">
+            <li class="page">
+                <a href="index.html">
+                    <div class="page-logo"><span class="material-symbols-outlined">home</span></div>
+                    <div class="page-name">Home</div>
+                </a>
+            </li>
+            <li class="page">
+                <a href="dashboard.html">
+                    <div class="page-logo"><span class="material-symbols-outlined">dashboard</span></div>
+                    <div class="page-name">Dashboard</div>
+                </a>
+            </li>
+            <li class="page">
+                <a href="patient.html">
+                    <div class="page-logo"><span class="material-symbols-outlined">group</span></div>
+                    <div class="page-name">Patients Record</div>
+                </a>
+            </li>
+            <li class="page">
+                <a href="doctor.html">
+                    <div class="page-logo"><span class="material-symbols-outlined">digital_wellbeing</span></div>
+                    <div class="page-name">Doctors Record</div>
+                </a>
+            </li>
+            <li class="page">
+                <a href="appointment.html">
+                    <div class="page-logo"><span class="material-symbols-outlined">calendar_clock</span></div>
+                    <div class="page-name">Appointments</div>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+
+
+    <main id="main">
+
+        <button class="new-appointment" onclick="new_appointment()"><i class="fa-solid fa-plus"></i>Book
+            Appointment</button>
+        <h1 class="page_heading">Appointments<span class="sub">Manage and View Appointments Easily</span></h1>
+        <br>
+        <div class="container">
+            <div class="container-features">
+                <input type="date" name="search" placeholder="Search ..." id="search">
+                <button class="search" onclick="search_appointment()">Search <i
+                        class="fa-solid fa-magnifying-glass"></i></button>
+                <button class="filter" onclick="clear_search()">Clear <i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="table-container">
+                <table class="table">
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Doctors Name</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Reason For Visit</th>
+
+                        <th>Actions</th>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+
+    </main>
+
+
+    <script src="https://kit.fontawesome.com/55b646fe91.js" crossorigin="anonymous"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+
+
+
+        const { createClient } = supabase
+
+        const supabaseUrl = 'https://cckffysptdjefczxxgwm.supabase.co'
+        const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNja2ZmeXNwdGRqZWZjenh4Z3dtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUzMzAzMTEsImV4cCI6MjA3MDkwNjMxMX0.H-Nl4i7sWOVWfJl03qTjdhIruTVABLr14kx7r-Eqs-Y"
+        const _supabase = createClient(supabaseUrl, supabaseKey);
+
+        function toTitleCase(s) {
+            return s.toLowerCase()
+                .split(' ')
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(' ');
+        }
+
+        async function search_appointment() {
+            let search = document.getElementById('search').value;
+            let old = document.querySelectorAll(".body-tr")
+            old.forEach(element => {
+                element.remove()
+            });
+            if (search) {
+
+                const info_date = [await _supabase.from('Appointments').select('*').eq('date', search)];
+                if (info_date[0].data.length != 0) {
+                    info_date[0].data?.forEach(async (element) => {
+                        const info = [await _supabase.from('Patients').select('*').eq('id', element.patient_ID), await _supabase.from('Doctors').select('*').eq('id', element.doctor_ID)]
+
+                        let elem = document.createElement("tr");
+                        elem.classList.add("body-tr");
+                        elem.innerHTML = `  
+                    <td>${toTitleCase(info[0].data[0].first_name + " " + info[0].data[0].last_name)}</td>
+                    <td>${toTitleCase(info[1].data[0].first_name + " " + info[1].data[0].last_name)}</td>
+                    <td>${element.date}</td>
+                    <td>${element.time}</td>
+                    <td>${element.reason_visit.slice(0, 100)}..</td>
+                    <td>
+                        <div class="table-btn-grp">
+                            <button class="delete" title="Delete"><span class="material-symbols-outlined" onclick="delete_appointment(${element.id})">delete</span>
+                                </utton>
+                                <button class="edit" onclick="edit_appointment(${element.id})" title="Edit"><span
+                                        class="material-symbols-outlined">edit_square</span></button>
+                                <button class="view" onclick="view_appointment(${element.id})" title="View"><span class="material-symbols-outlined">
+                                        visibility
+                                    </span></button>
+
+                        </div>
+                    </td>
+                    </tr>`;
+
+                        document.querySelector('.table').appendChild(elem);
+                    });
+                } else {
+                    let elem = document.createElement("tr");
+                    elem.classList.add("body-tr")
+                    elem.innerHTML = "No Data Found";
+                    document.querySelector('.table').appendChild(elem);
+
+                }
+
+
+
+            } else {
+                let elem = document.createElement("tr");
+                elem.innerHTML = "No Data Found";
+                document.querySelector('.table').appendChild(elem);
+            }
+        }
+
+        function clear_search() {
+            let old = document.querySelectorAll(".body-tr")
+            old.forEach(element => {
+                element.remove()
+            });
+            document.getElementById('search').value = '';
+            all_data()
+        }
+
+        // LOAD ALL DATA
+        async function all_data() {
+            const { data, error } = await _supabase.from('Appointments').select('*');
+            if (error) {
+                console.error(error);
+            } else {
+                data.forEach(async (element) => {
+                    const info = [await _supabase.from('Patients').select('*').eq('id', element.patient_ID), await _supabase.from('Doctors').select('*').eq('id', element.doctor_ID)]
+                    let elem = document.createElement("tr");
+                    elem.classList.add("body-tr");
+                    elem.innerHTML = `  
+                    <td>${toTitleCase(info[0].data[0].first_name + " " + info[0].data[0].last_name)}</td>
+                    <td>${toTitleCase(info[1].data[0].first_name + " " + info[1].data[0].last_name)}</td>
+                    <td>${element.date}</td>
+                    <td>${element.time}</td>
+                    <td>${element.reason_visit.slice(0, 100)}..</td>
+                    <td>
+                        <div class="table-btn-grp">
+                            <button class="delete" title="Delete"><span class="material-symbols-outlined" onclick="delete_appointment(${element.id})">delete</span>
+                                </utton>
+                                <button class="edit" onclick="edit_appointment(${element.id})" title="Edit"><span
+                                        class="material-symbols-outlined">edit_square</span></button>
+                                <button class="view" onclick="view_appointment(${element.id})" title="View"><span class="material-symbols-outlined">
+                                        visibility
+                                    </span></button>
+
+                        </div>
+                    </td>
+                    </tr>`;
+
+                    document.querySelector('.table').appendChild(elem);
+                });
+            }
+
+        }
+
+
+        all_data();
+
+        async function view_appointment(id) {
+            let elem = document.createElement('div');
+            elem.id = "pop-up";
+            elem.classList.add("cover-box");
+
+            const { data, error } = await _supabase.from('Appointments').select('*').eq('id', id);
+            if (error) {
+                console.error(error);
+            } else {
+        
+                const info = [await _supabase.from('Patients').select('*').eq('id', data[0].patient_ID), await _supabase.from('Doctors').select('*').eq('id', data[0].doctor_ID)]
+                elem.innerHTML = `
+                <div class="close" onclick="close_pop_up()" id="close"><i class="fa-solid fa-xmark"></i></div>
+                <br>
+                <br>
+                <br>
+                <div class="data">
+                    <div class="field"><div class="field-title">Patient Name &nbsp;&nbsp;&nbsp;: </div><div class="field-value">${toTitleCase(info[0].data[0].first_name + " " + info[0].data[0].last_name)}</div></div>
+                    <div class="field"><div class="field-title">Doctor Name &nbsp;&nbsp;&nbsp;:</div><div class="field-value">${toTitleCase(info[1].data[0].first_name + " " + info[1].data[0].last_name)}</div></div>
+                    
+                <div class="field"><div class="field-title">Date &nbsp;&nbsp;&nbsp;:</div><div class="field-value">${data[0].date}</div></div>
+                <div class="field"><div class="field-title">Time &nbsp;&nbsp;&nbsp;:</div><div class="field-value">${data[0].time}</div></div>
+                <div class="field"><div class="field-title">Reason For Visit &nbsp;&nbsp;&nbsp;:</div><div class="field-value">${data[0].reason_visit}</div></div>
+        
+                </div>`;
+
+                document.querySelector("main").appendChild(elem);
+            }
+        }
+
+
+        async function delete_appointment(id) {
+
+            const response = await _supabase.from('Appointments').delete().eq('id', id);
+            window.location.reload();
+
+        }
+
+
+        async function new_appointment() {
+            let elem = document.createElement('div');
+            elem.id = "pop-up";
+            elem.classList.add("cover-box");
+            elem.innerHTML = `
+            <div class="close" onclick="close_pop_up()" id="close"><i class="fa-solid fa-xmark"></i></div>
+
+            <h1 class="page_heading">Book Appointment <span class="sub">Add Details To Book A New Appointment</span></h1>
+
+            <div class="form">
+                <div class="field">
+                    <div class="label">&nbsp; First Name</div>
+                    <input type="text" name="" placeholder="Enter Your First Name" id="first_name" required>
+                </div>
+                <div class="field">
+                    <div class="label">&nbsp; Last Name</div>
+                    <input type="text" name="" placeholder="Enter Your Last Name" id="last_name" required>
+                </div>
+                <div class="field">
+                    <div class="label">&nbsp; Contact</div>
+                    <input type="number" name="" placeholder="Enter Your Contact" id="contact" required>
+                </div>
+                <div class="field">
+                    <div class="label">&nbsp; Select Doctor</div>
+                    <div class="inp-special-grp">
+                    <select name="" id="specialization-select" onchange="get_doctors_name()" required>
+                        <option value="" selected disabled>Select Specialization</option>
+                        <option value="cardiologist">Cardiologist</option>
+                        <option value="child specialist">Child Specialist</option>
+                        <option value="dermetologist">Dermetologist</option>
+                        <option value="general physician">General Physician</option>
+                        <option value="orthopedic physician">Orthopedic Physician</option>
+                        <option value="orthopedic surgeon">Orthopedic Surgeon</option>
+                        <option value="skin specialist">Skin Specialist</option>
+                        <option value="psychiatrist physician">Psychiatrist Physician</option>
+                    </select>
+                    <select name="" id="doctors" required>
+                        
+                    </select>
+                    </div>
+                </div>
+                 <div class="field">
+                    <div class="label">&nbsp; Reason For Visit</div>
+                    <input type="text" name="" placeholder="Enter Reason For Visit" id="reason" required>
+                </div>
+                <div class="field">
+                    <div class="label">&nbsp; Date</div>
+                  
+                    <input type="date" name="" placeholder="Select Date" id="date" required>
+                   
+                </div>
+                <div class="field">
+                    <div class="label">&nbsp; Time</div>
+                    <input type="time" name="" placeholder="Select Time" id="time" required>
+                </div>
+                <br>
+                <div class="btn-grp">
+                 <button class="btn-form" onclick="register_appointment()">Register Patient</button>
+                </div>
+                <br>
+                <br>
+                <br>
+            </div>`;
+            document.querySelector("main").appendChild(elem);
+        }
+
+
+        async function register_appointment() {
+            let first_name = document.getElementById('first_name').value.toLowerCase();
+            let last_name = document.getElementById('last_name').value.toLowerCase();
+            let contact = document.getElementById('contact').value;
+            let specialization = document.getElementById('specialization-select').value;
+            let doctor = document.getElementById('doctors').value;
+            let date = document.getElementById('date').value;
+            let time = document.getElementById('time').value;
+            let reason_visit = document.getElementById('reason').value;
+            let doctor_name = doctor.split(" ")
+
+            const info = [await _supabase.from('Patients')
+                .select('*').eq('first_name', first_name).eq('last_name', last_name).eq('contact', contact),
+            await _supabase.from('Doctors').select('*').eq('first_name', doctor_name[0].toLowerCase()).eq('last_name', doctor_name[1].toLowerCase())
+                .eq('specialization', specialization)]
+            if (!info) {
+                console.log('error')
+            }
+            else {
+                if (first_name && last_name && reason_visit && contact && specialization && doctors && date && time) {
+                    const { data, error } = await _supabase.from('Appointments')
+                        .insert([
+                            { patient_ID: info[0].data[0].id, doctor_ID: info[1].data[0].id, reason_visit: reason_visit, date: date, time: time },
+                        ])
+                    if (error) {
+                        console.log(error)
+                    }
+                    else {
+                        close_pop_up();
+                        window.location.reload();
+                    }
+
+                }
+                else {
+                    console.log('Failure')
+                }
+            }
+        }
+
+        function close_pop_up() {
+            document.getElementById('pop-up').remove();
+        }
+
+        async function edit_appointment(id) {
+            console.log('hi');
+            let elem = document.createElement('div');
+            elem.id = "pop-up";
+            elem.classList.add("cover-box");
+            const { data, error } = await _supabase.from('Appointments').select('*').eq('id', id);
+            const info = [await _supabase.from('Patients').select('*').eq('id', data[0].patient_ID),
+            await _supabase.from('Doctors').select('*').eq('id', data[0].doctor_ID)]
+            if (error) {
+                console.error(error);
+            } else {
+                elem.innerHTML = `
+                <div class="close" onclick="close_pop_up()" id="close"><i class="fa-solid fa-xmark"></i></div>
+
+            <h1 class="page_heading">Change Appointment <span class="sub">Add Details To Book A New Appointment</span></h1>
+
+            <div class="form">
+                <div class="field">
+                    <div class="label">&nbsp; First Name</div>
+                    <input type="text" value="${info[0].data[0].first_name}" name="" placeholder="Enter Your First Name" id="first_name" required>
+                </div>
+                <div class="field">
+                    <div class="label">&nbsp; Last Name</div>
+                    <input type="text" value="${info[0].data[0].last_name}" name="" placeholder="Enter Your Last Name" id="last_name" required>
+                </div>
+                <div class="field">
+                    <div class="label">&nbsp; Contact</div>
+                    <input type="number" value="${info[0].data[0].contact}" name="" placeholder="Enter Your Contact" id="contact" required>
+                </div>
+                <div class="field">
+                    <div class="label">&nbsp; Select Doctor</div>
+                    <div class="inp-special-grp">
+                    <select name="" id="specialization-select" onchange="get_doctors_name()" required>
+                        <option value="" selected disabled>Select Specialization</option>
+                        <option value="cardiologist">Cardiologist</option>
+                        <option value="child specialist">Child Specialist</option>
+                        <option value="dermetologist">Dermetologist</option>
+                        <option value="general physician">General Physician</option>
+                        <option value="orthopedic physician">Orthopedic Physician</option>
+                        <option value="orthopedic surgeon">Orthopedic Surgeon</option>
+                        <option value="skin specialist">Skin Specialist</option>
+                        <option value="psychiatrist physician">Psychiatrist Physician</option>
+                    </select>
+                    <select name="" id="doctors" required>
+                       
+                    </select>
+                    </div>
+                </div>
+                 <div class="field">
+                    <div class="label">&nbsp; Reason For Visit</div>
+                    <input type="text" value="${data[0].reason_visit}" name="" placeholder="Enter Reason For Visit" id="reason" required>
+                </div>
+                <div class="field">
+                    <div class="label">&nbsp; Date</div>
+                  
+                    <input type="date" value="${data[0].date}" name="" placeholder="Select Date" id="date" required>
+                   
+                </div>
+                <div class="field">
+                    <div class="label">&nbsp; Time</div>
+                    <input type="time" value="${data[0].time}" name="" placeholder="Select Time" id="time" required>
+                </div>
+                <br>
+                <div class="btn-grp">
+                 <button class="btn-form" onclick="update_appointment(${id})">Update Appointment</button>
+                </div>
+                <br>
+                <br>
+                <br>
+            </div>`;
+                document.querySelector("main").appendChild(elem);
+                document.getElementById("specialization-select").value = `${info[1].data[0].specialization}`
+            }
+        }
+
+        async function update_appointment(id) {
+            let first_name = document.getElementById('first_name').value.toLowerCase();
+            let last_name = document.getElementById('last_name').value.toLowerCase();
+            let contact = document.getElementById('contact').value;
+            let specialization = document.getElementById('specialization-select').value;
+            let doctor = document.getElementById('doctors').value;
+            let date = document.getElementById('date').value;
+            let time = document.getElementById('time').value;
+            let reason_visit = document.getElementById('reason').value;
+            let doctor_name = doctor.split(" ")
+            const info = [await _supabase.from('Patients')
+                .select('*').eq('first_name', first_name).eq('last_name', last_name).eq('contact', contact),
+            await _supabase.from('Doctors').select('*').eq('first_name', doctor_name[0].toLowerCase()).eq('last_name', doctor_name[1].toLowerCase())
+                .eq('specialization', specialization)]
+            if (!info) {
+                console.log('error')
+            }
+            else {
+                if (first_name && last_name && reason_visit && contact && specialization && doctors && date && time) {
+                    const { data, error } = await _supabase.from('Appointments').update({ patient_ID: info[0].data[0].id, doctor_ID: info[1].data[0].id, reason_visit: reason_visit, date: date, time: time }).eq('id', id)
+
+                    if (error) {
+                        console.log(error)
+                    }
+                    else {
+                        close_pop_up();
+                        window.location.reload();
+                    }
+
+                }
+                else {
+                    console.log('Failure')
+                }
+            }
+
+        }
+
+
+        async function get_doctors_name() {
+            let spec = document.getElementById('specialization-select').value;
+            console.log(spec)
+            const { data, error } = await _supabase.from('Doctors').select('*').eq('specialization', spec);
+            if (error) {
+                console.error(error);
+            } else {
+                let old_values = document.querySelectorAll(".opt-itm")
+                old_values.forEach(element => {
+                    element.remove()
+                });
+                data.forEach(element => {
+                    let elem = document.createElement('option');
+                    elem.classList.add("opt-itm")
+                    elem.value = `${element.first_name} ${element.last_name}`;
+                    elem.innerText = `${element.first_name} ${element.last_name}`;
+                    document.getElementById('doctors').appendChild(elem);
+                });
+            }
+        }
+
+
+        async function remove_old_appointments() {
+            const { data, error } = await _supabase.from('Appointments').select('*');
+            if (error) {
+                console.log(error);
+            } else {
+                data.forEach(async (element) => {
+                    let date = new Date(`${element.date}`)
+                    let today = new Date();
+                    today.setHours(0,0,0,0);
+                    if (date < today) {
+                        const { error } = await _supabase.from('Appointments')
+                        .delete()
+                        .eq('id', element.id)
+                    }
+                });
+            }
+        }
+
+
+        remove_old_appointments()
+    </script>
+</body>
+
+</html>

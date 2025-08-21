@@ -1,0 +1,52 @@
+
+
+main .stats{
+    width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+
+    padding: 24px;
+
+    list-style-type: none;
+    flex-wrap: wrap;
+        border-radius: 20px;
+        gap: 10px;
+    display: grid;
+    grid-template-columns: 50% 50%;
+}
+
+
+main .stats .card{
+  
+    padding: 20px 40px;
+    border: 1px solid lightgrey;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+}
+
+main .stats .card .card-txt-group{
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-direction: column;
+}
+
+main .stats .card .card-logo{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+
+
+main .stats .card .card-logo i{
+    font-size: 50px;
+}
+
+main .stats .card .card-txt-group .txt-val{
+    font-size: 40px;
+}
